@@ -1,9 +1,10 @@
+@@ -0,0 +1,37 @@
 name: Build MP Mr Perfect APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [main, master]
+    branches: [ main, master ]
 
 permissions:
   contents: read
@@ -16,39 +17,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Find and Extract Project ZIP
-        run: |
-          ZIP_FILE=$(find . -maxdepth 1 -type f -iname '*.zip' | head -n 1)
-          if [ -n "$ZIP_FILE" ]; then
-            mkdir -p extracted
-            unzip -q "$ZIP_FILE" -d extracted
-          fi
-
-          PROJECT_DIR=$(find . -type f -name settings.gradle \
-            -not -path './.git/*' \
-            -not -path './extracted/.git/*' \
-            -print -quit | xargs dirname)
-
-          if [ -z "$PROJECT_DIR" ]; then
-            PROJECT_DIR=$(find extracted -type f \
-              -name settings.gradle -print -quit | xargs dirname)
-          fi
-
-          if [ -z "$PROJECT_DIR" ]; then
-            echo "Android project not found!"
-            exit 1
-          fi
-
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: Setup Android
-        uses: android-actions/setup-android@v3
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -56,11 +29,10 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build APK
-        run: gradle -p "$PROJECT_DIR" --no-daemon assembleDebug
+        run: gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MP-MR-PERFECT-APK
-          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          name: MP-MR-PERFECT-debug-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
